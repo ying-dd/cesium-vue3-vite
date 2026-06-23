@@ -10,8 +10,7 @@ import { onMounted } from "vue";
 import store from "@/store/store.js";
 import * as Cesium from "cesium";
 
-Cesium.Ion.defaultAccessToken =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIxYWE5M2QzNy1hNGFjLTQ3YzItYmU0ZS05MDkyODc1MzVhNzAiLCJpZCI6MTE1MDQwLCJpYXQiOjE2Njg1OTA2NDh9.oW-_utGumUSPqYzlWGjhG8hbda-b4UxZdL0_2t4ASig";
+Cesium.Ion.defaultAccessToken = import.meta.env.VITE_CESIUM_ION_TOKEN || "";
 
 onMounted(() => {
   init();
@@ -38,8 +37,10 @@ const init = () => {
   // viewer.imageryLayers.get(0).show = false;
   // 去除logo
   viewer.cesiumWidget.creditContainer.style.display = "none";
-  // 显示帧率
-  viewer.scene.debugShowFramesPerSecond = true;
+  // 显示帧率（仅开发环境）
+  if (import.meta.env.DEV) {
+    viewer.scene.debugShowFramesPerSecond = true;
+  }
   viewer.scene.globe.depthTestAgainstTerrain = true;
 
   store.commit("initViewer", viewer);
@@ -55,8 +56,10 @@ const init = () => {
     },
   });
 
-  // 调试使用
-  window.viewer = viewer;
+  // 调试使用（仅开发环境）
+  if (import.meta.env.DEV) {
+    window.viewer = viewer;
+  }
 
   // 监听点击事件，拾取坐标
   const handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
