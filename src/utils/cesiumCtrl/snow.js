@@ -1,54 +1,29 @@
-/*
- * @Descripttion: 雪花粒子类
- * @Author: 笙痞
- * @Date: 2023-01-04 14:01:07
- * @LastEditors: 笙痞77
- * @LastEditTime: 2023-05-19 09:52:52
- */
-
 import * as Cesium from "cesium";
-class SnowEffect {
-  constructor(viewer, options) {
-    if (!viewer) throw new Error("no viewer object!");
-    options = options || {};
-    this.snowSize = Cesium.defaultValue(options.snowSize, 0.02); // ❄️大小，最好小于0.02
-    this.snowSpeed = Cesium.defaultValue(options.snowSpeed, 60.0); // 速度
-    this.viewer = viewer;
-    this.init();
+import WeatherEffect from "./WeatherEffect.js";
+
+class SnowEffect extends WeatherEffect {
+  _parseOptions(options) {
+    this.snowSize = Cesium.defaultValue(options.snowSize, 0.02);
+    this.snowSpeed = Cesium.defaultValue(options.snowSpeed, 60.0);
   }
 
-  init() {
-    this.snowStage = new Cesium.PostProcessStage({
-      name: "czm_snow",
-      fragmentShader: this.snow(),
-      uniforms: {
-        snowSize: () => {
-          return this.snowSize;
-        },
-        snowSpeed: () => {
-          return this.snowSpeed;
-        },
-      },
-    });
-    this.viewer.scene.postProcessStages.add(this.snowStage);
+  _stageName() {
+    return "czm_snow";
   }
 
-  destroy() {
-    if (!this.viewer || !this.snowStage) return;
-    this.viewer.scene.postProcessStages.remove(this.snowStage);
-    const isDestroyed = this.snowStage.isDestroyed();
-    // 先检查是否被销毁过，如果已经被销毁过再调用destroy会报错
-    if (!isDestroyed) {
-      this.snowStage.destroy();
-    }
+  _uniforms() {
+    return {
+      snowSize: () => this.snowSize,
+      snowSpeed: () => this.snowSpeed,
+    };
+  }
+
+  _cleanup() {
     delete this.snowSize;
     delete this.snowSpeed;
   }
-  show(visible) {
-    this.snowStage.enabled = visible;
-  }
 
-  snow() {
+  _fragmentShader() {
     return "uniform sampler2D colorTexture;\n\
           in vec2 v_textureCoordinates;\n\
           uniform float snowSpeed;\n\

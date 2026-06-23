@@ -1,13 +1,8 @@
 <script setup>
-import * as Cesium from 'cesium'
-import { useStore } from 'vuex'
-import { ref } from 'vue'
+import { useViewer } from "@/composables/useViewer.js"
 import SkyBoxOnGround from "@/utils/cesiumCtrl/skyBoxOnGround.js"
 
-// 教程：https://blog.csdn.net/qq_25519615/article/details/128063735
-
-const store = useStore()
-const { viewer } = store.state
+const { viewer } = useViewer()
 
 // 内天空盒 
 const groundSkyBox = new SkyBoxOnGround({

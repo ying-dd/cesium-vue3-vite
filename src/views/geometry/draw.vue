@@ -6,13 +6,11 @@
  * @LastEditTime: 2023-11-22 16:08:27
 -->
 <script setup>
-import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onUnmounted, ref } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { onUnmounted } from "vue";
 import DrawTool from "@/utils/cesiumCtrl/drawGraphic";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 const drawTool = new DrawTool(viewer);
 
 onUnmounted(() => {

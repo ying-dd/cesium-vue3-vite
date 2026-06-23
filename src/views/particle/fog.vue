@@ -7,12 +7,12 @@
 -->
 <script setup>
 import FogEffect from "@/utils/cesiumCtrl/fog.js"
-import { useStore } from "vuex"
+import { useViewer } from "@/composables/useViewer.js"
 import { onUnmounted } from "vue"
 import { Color } from "cesium"
 
-const store = useStore()
-const instance = new FogEffect(store.state.viewer, {
+const { viewer } = useViewer()
+const instance = new FogEffect(viewer, {
   visibility: 0.2,
   color: new Color(0.8, 0.8, 0.8, 0.3)
 })

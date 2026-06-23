@@ -6,15 +6,12 @@
  * @LastEditTime: 2023-03-28 09:39:33
 -->
 <script setup>
-import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onUnmounted, ref } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { onUnmounted } from "vue";
 import { getGeojson } from "@/common/api/api.js";
 import { CesiumHeatmap } from "@/utils/cesiumCtrl/cesiumHeatMap.js";
-// import { CesiumHeatmap } from "cesium-heatmap-es6";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 let cesiumHeatMap = null;
 const getData = async () => {
   const { res } = await getGeojson("/json/heatMap.json");
@@ -57,4 +54,3 @@ onUnmounted(() => {
 
 <style scoped lang='less'>
 </style>
-

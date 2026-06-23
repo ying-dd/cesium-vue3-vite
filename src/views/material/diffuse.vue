@@ -6,19 +6,15 @@
  * @LastEditTime: 2023-11-22 15:43:30
 -->
 <script setup>
-import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onUnmounted, ref } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { setCameraView } from "@/composables/useCameraView.js";
+import { onUnmounted } from "vue";
 import CircleDiffusion from "@/utils/cesiumCtrl/diffuse.js";
 import { COORDINATE } from "@/common/constant.js";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 
-viewer.camera.setView({
-  // 从以度为单位的经度和纬度值返回笛卡尔3位置。
-  destination: Cesium.Cartesian3.fromDegrees(...COORDINATE, 10000),
-});
+setCameraView(viewer, { height: 10000 });
 
 // 圆扩散
 const circleDiffusion = new CircleDiffusion(viewer, "circle");
