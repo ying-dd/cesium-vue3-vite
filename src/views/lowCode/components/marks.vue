@@ -18,7 +18,6 @@ const openDialog = () => {
 };
 
 const uploadSuccess = (res, uploadFile) => {
-  console.log("-----", res, uploadFile);
   fileName.value = uploadFile.name;
 };
 const startMarks = async () => {
@@ -92,8 +91,33 @@ const formatData = (features) => {
   }
 };
 
+const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/jpg", "image/gif"];
+const MAX_IMAGE_SIZE = 500 * 1024; // 500KB
+
+const beforePhotoUpload = (file) => {
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    ElMessage.error("仅支持 JPG/PNG/GIF 格式的图片");
+    return false;
+  }
+  if (file.size > MAX_IMAGE_SIZE) {
+    ElMessage.error("图片大小不能超过 500KB");
+    return false;
+  }
+  return true;
+};
+
+const ALLOWED_JSON_EXTENSIONS = [".geojson", ".json"];
+
+const beforeFileUpload = (file) => {
+  const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+  if (!ALLOWED_JSON_EXTENSIONS.includes(ext)) {
+    ElMessage.error("仅支持 GeoJSON/JSON 格式的文件");
+    return false;
+  }
+  return true;
+};
+
 const photoSuccess = (res, file) => {
-  console.log("图片上传成功", res, file);
   photoName.value = file.name;
 };
 </script>
@@ -108,6 +132,8 @@ const photoSuccess = (res, file) => {
           v-model:file-list="fileList"
           :action="`${BASE_URL}/common/uploadFile`"
           name="file"
+          :before-upload="beforeFileUpload"
+          accept=".geojson,.json"
           @success="uploadSuccess"
         >
           <el-icon class="el-icon--upload"><upload-filled /></el-icon>
@@ -123,6 +149,8 @@ const photoSuccess = (res, file) => {
         <el-upload
           v-model:file-list="photoList"
           :action="`${BASE_URL}/common/uploadFile`"
+          :before-upload="beforePhotoUpload"
+          accept=".jpg,.jpeg,.png,.gif"
           @success="photoSuccess"
         >
           <el-button type="primary">Click to upload</el-button>

@@ -20,7 +20,7 @@ const imageryProvider = new Cesium.UrlTemplateImageryProvider({
     //   Authorization:
     //     "",
     // },
-    url: "http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=9ee992ae625e842c9f53d41257df0832",
+    url: `http://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=${import.meta.env.VITE_TIANDITU_TOKEN || ""}`,
     isCrossOriginUrl: true,
   }),
 });

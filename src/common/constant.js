@@ -6,4 +6,4 @@
  * @LastEditTime: 2023-04-07 16:03:09
  */
 export const COORDINATE = [120.36, 36.09];
-export const BASE_URL = "http://localhost:3000/api"
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
