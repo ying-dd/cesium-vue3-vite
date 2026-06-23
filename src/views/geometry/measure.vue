@@ -6,21 +6,16 @@
  * @LastEditTime: 2023-11-23 11:25:44
 -->
 <script setup>
-import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onMounted, onUnmounted, ref, onBeforeMount, watch } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { useTerrainSwap } from "@/composables/useTerrainSwap.js";
+import { setCameraView } from "@/composables/useCameraView.js";
+import { onUnmounted } from "vue";
 import MeasureTool from "@/utils/cesiumCtrl/measure.js";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 
-onBeforeMount(() => {
-  viewer.scene.terrainProvider = new Cesium.EllipsoidTerrainProvider({});
-});
-viewer.camera.setView({
-  // 从以度为单位的经度和纬度值返回笛卡尔3位置。
-  destination: Cesium.Cartesian3.fromDegrees(120.36, 36.09, 40000),
-});
+useTerrainSwap(viewer, { timing: "beforeMount" });
+setCameraView(viewer);
 const measure = new MeasureTool(viewer);
 
 const onLineMeasure = () => {
@@ -47,9 +42,6 @@ const onClear = () => {
 };
 onUnmounted(() => {
   onClear();
-  viewer.scene.terrainProvider = new Cesium.CesiumTerrainProvider({
-    url: "http://data.marsgis.cn/terrain",
-  });
 });
 </script>
 <template>

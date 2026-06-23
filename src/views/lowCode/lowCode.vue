@@ -6,14 +6,7 @@
  * @LastEditTime: 2023-04-06 14:29:44
 -->
 <script setup>
-import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { ref } from "vue";
-
 import Marks from "./components/marks.vue";
-
-const store = useStore();
-const { viewer } = store.state;
 </script>
 <template>
   <div class="set-box">

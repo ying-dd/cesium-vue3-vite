@@ -1,10 +1,10 @@
 <script setup>
 import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onMounted, onUnmounted, ref } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { onMounted, onUnmounted } from "vue";
+import { TERRAIN_URL } from "@/common/constant.js";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 
 viewer.camera.setView({
   destination: Cesium.Cartesian3.fromDegrees(
@@ -20,16 +20,16 @@ viewer.camera.setView({
 });
 
 const viewModel = {
-  gradient: false, // 渐变
+  gradient: false,
   band1Position: 300,
   band2Position: 500,
   band3Position: 1000,
-  bandThickness: 100, // 厚度
-  bandTransparency: 0.5, // 透明度
-  backgroundTransparency: 0.75, // 背景透明度
+  bandThickness: 100,
+  bandTransparency: 0.5,
+  backgroundTransparency: 0.75,
 };
 onMounted(() => {
-  Cesium.knockout.track(viewModel); // 响应式绑定
+  Cesium.knockout.track(viewModel);
   const toolBar = document.getElementById("toolBar");
   Cesium.knockout.applyBindings(viewModel, toolBar);
   for (const name in viewModel) {
@@ -38,7 +38,7 @@ onMounted(() => {
     }
   }
   viewer.scene.terrainProvider = new Cesium.CesiumTerrainProvider({
-    url: "http://data.marsgis.cn/terrain",
+    url: TERRAIN_URL,
   });
 });
 onUnmounted(() => {
@@ -81,7 +81,6 @@ const updateMaterial = () => {
 
   for (let i = 0; i < gridCount; i++) {
     const lerper = i / (gridCount - 1);
-    // 计算两个高度的线性插值
     const heightBelow = Cesium.Math.lerp(
       gridStartHeight,
       gridEndHeight,

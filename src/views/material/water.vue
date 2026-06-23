@@ -7,19 +7,16 @@
 -->
 <script setup>
 import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onUnmounted, ref, onMounted } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { setCameraView } from "@/composables/useCameraView.js";
+import { onUnmounted } from "vue";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 
 onUnmounted(() => {
   onClear();
 });
-viewer.camera.setView({
-  // 从以度为单位的经度和纬度值返回笛卡尔3位置。
-  destination: Cesium.Cartesian3.fromDegrees(120.36, 36.09, 40000),
-});
+setCameraView(viewer);
 // 流动水面效果
 const create = () => {
   viewer.scene.primitives.add(

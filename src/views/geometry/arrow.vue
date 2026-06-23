@@ -7,16 +7,16 @@
 -->
 <script setup>
 import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onMounted, onUnmounted, ref } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { onMounted, onUnmounted } from "vue";
 import Arrow from "@/utils/cesiumCtrl/drawArrow/drawPlot";
+import { TERRAIN_URL } from "@/common/constant.js";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 
 onMounted(() => {
   viewer.scene.terrainProvider = new Cesium.CesiumTerrainProvider({
-    url: "http://data.marsgis.cn/terrain",
+    url: TERRAIN_URL,
   });
 
   Arrow.disable();

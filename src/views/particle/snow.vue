@@ -7,16 +7,17 @@
 -->
 <script setup>
 import SnowEffect from "@/utils/cesiumCtrl/snow.js"
-import { useStore } from "vuex"
+import { useViewer } from "@/composables/useViewer.js"
 import { onUnmounted } from "vue"
+
+const { viewer } = useViewer()
+const snow = new SnowEffect(viewer, {
+  snowSize: 0.02,
+  snowSpeed: 60.0,
+})
 
 onUnmounted(() => {
   snow.destroy()
-})
-const store = useStore()
-const snow = new SnowEffect(store.state.viewer, {
-  snowSize: 0.02, // 雪花大小
-  snowSpeed: 60.0, // 雪速
 })
 const hide = () => {
   snow.show(false)

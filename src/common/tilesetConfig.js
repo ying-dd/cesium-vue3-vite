@@ -1,0 +1,45 @@
+import * as Cesium from "cesium"
+
+export function getDefault3DTilesOptions(url) {
+  const translation = Cesium.Cartesian3.fromArray([0, 0, 0])
+  const modelMatrix = Cesium.Matrix4.fromTranslation(translation)
+  return {
+    url,
+    modelMatrix,
+    show: true,
+    skipLevelOfDetail: true,
+    baseScreenSpaceError: 1024,
+    maximumScreenSpaceError: 32,
+    skipScreenSpaceErrorFactor: 16,
+    skipLevels: 1,
+    immediatelyLoadDesiredLevelOfDetail: false,
+    loadSiblings: false,
+    cullWithChildrenBounds: false,
+    cullRequestsWhileMoving: false,
+    cullRequestsWhileMovingMultiplier: 10,
+    preloadWhenHidden: true,
+    preloadFlightDestinations: true,
+    preferLeaves: true,
+    maximumMemoryUsage: 2048,
+    progressiveResolutionHeightFraction: 0.5,
+    dynamicScreenSpaceErrorDensity: 10,
+    dynamicScreenSpaceErrorFactor: 1,
+    dynamicScreenSpaceErrorHeightFalloff: 0.25,
+    foveatedScreenSpaceError: true,
+    foveatedConeSize: 0.1,
+    foveatedMinimumScreenSpaceErrorRelaxation: 0.0,
+    luminanceAtZenith: 0.2,
+    backFaceCulling: true,
+    debugFreezeFrame: false,
+    debugColorizeTiles: false,
+    debugWireframe: false,
+    debugShowBoundingVolume: false,
+    debugShowContentBoundingVolume: false,
+    debugShowViewerRequestVolume: false,
+    debugShowGeometricError: false,
+    debugShowRenderingStatistics: false,
+    debugShowMemoryUsage: false,
+    debugShowUrl: false,
+    dynamicScreenSpaceError: true,
+  }
+}

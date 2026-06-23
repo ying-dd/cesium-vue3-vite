@@ -1,61 +1,32 @@
-/*
- * @Descripttion: 雨粒子效果
- * @Author: 笙痞
- * @Date: 2023-01-04 15:01:03
- * @LastEditors: 笙痞77
- * @LastEditTime: 2023-05-19 09:54:15
- */
 import * as Cesium from "cesium";
+import WeatherEffect from "./WeatherEffect.js";
 
-class RainEffect {
-  constructor(viewer, options) {
-    if (!viewer) throw new Error("no viewer object!");
-    options = options || {};
-    //倾斜角度，负数向右，正数向左
+class RainEffect extends WeatherEffect {
+  _parseOptions(options) {
     this.tiltAngle = Cesium.defaultValue(options.tiltAngle, -0.6);
     this.rainSize = Cesium.defaultValue(options.rainSize, 0.3);
     this.rainSpeed = Cesium.defaultValue(options.rainSpeed, 60.0);
-    this.viewer = viewer;
-    this.init();
   }
 
-  init() {
-    this.rainStage = new Cesium.PostProcessStage({
-      name: "czm_rain",
-      fragmentShader: this.rain(),
-      uniforms: {
-        tiltAngle: () => {
-          return this.tiltAngle;
-        },
-        rainSize: () => {
-          return this.rainSize;
-        },
-        rainSpeed: () => {
-          return this.rainSpeed;
-        },
-      },
-    });
-    this.viewer.scene.postProcessStages.add(this.rainStage);
+  _stageName() {
+    return "czm_rain";
   }
 
-  destroy() {
-    if (!this.viewer || !this.rainStage) return;
-    this.viewer.scene.postProcessStages.remove(this.rainStage);
-    const isDestroyed = this.rainStage.isDestroyed();
-    // 先检查是否被销毁过，如果已经被销毁过再调用destroy会报错
-    if (!isDestroyed) {
-      this.rainStage.destroy();
-    }
+  _uniforms() {
+    return {
+      tiltAngle: () => this.tiltAngle,
+      rainSize: () => this.rainSize,
+      rainSpeed: () => this.rainSpeed,
+    };
+  }
+
+  _cleanup() {
     delete this.tiltAngle;
     delete this.rainSize;
     delete this.rainSpeed;
   }
 
-  show(visible) {
-    this.rainStage.enabled = visible;
-  }
-
-  rain() {
+  _fragmentShader() {
     return "uniform sampler2D colorTexture;\n\
               in vec2 v_textureCoordinates;\n\
               uniform float tiltAngle;\n\

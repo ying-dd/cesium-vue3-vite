@@ -7,14 +7,14 @@
 -->
 <script setup>
 import RainEffect from "@/utils/cesiumCtrl/rain.js"
-import { useStore } from "vuex"
+import { useViewer } from "@/composables/useViewer.js"
 import { onUnmounted } from "vue"
 
-const store = useStore()
-const instance = new RainEffect(store.state.viewer, {
-  tiltAngle: -0.2, //倾斜角度
-  rainSize: 1.0, // 雨大小
-  rainSpeed: 120.0 // 雨速
+const { viewer } = useViewer()
+const instance = new RainEffect(viewer, {
+  tiltAngle: -0.2,
+  rainSize: 1.0,
+  rainSpeed: 120.0
 })
 
 const hide = () => {

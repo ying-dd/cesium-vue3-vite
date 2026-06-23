@@ -7,13 +7,11 @@
 -->
 <script setup>
 import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onUnmounted, ref } from "vue";
+import { useViewer } from "@/composables/useViewer.js";
+import { onUnmounted } from "vue";
 import { getGeojson } from "@/common/api/api.js";
 
-const store = useStore();
-const { viewer } = store.state;
-// viewer.scene.terrainProvider = Cesium.createWorldTerrain(); // 提供地形
+const { viewer } = useViewer();
 
 const onStart = async () => {
   const { res } = await getGeojson("/json/laixi.geojson");
@@ -32,23 +30,23 @@ const onStart = async () => {
       hierarchy: {
         positions: Cesium.Cartesian3.fromDegreesArray([
           100, 0, 100, 89, 160, 89, 160, 0,
-        ]), //外部区域
+        ]),
         holes: [
           {
-            positions: maskspoint, //挖空区域
+            positions: maskspoint,
           },
         ],
       },
-      material: Cesium.Color.BLACK.withAlpha(0.6), //外部颜色
+      material: Cesium.Color.BLACK.withAlpha(0.6),
     },
   });
   const line = new Cesium.Entity({
     id: 2,
     polyline: {
       positions: maskspoint,
-      width: 2, //边界线宽
-      material: Cesium.Color.fromCssColorString("#6dcdeb"), //边界线颜色
-      clampToGround: true, // 贴地
+      width: 2,
+      material: Cesium.Color.fromCssColorString("#6dcdeb"),
+      clampToGround: true,
     },
   });
   viewer.entities.add(area);

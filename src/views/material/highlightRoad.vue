@@ -7,37 +7,28 @@
 -->
 <script setup>
 import * as Cesium from "cesium";
-import { useStore } from "vuex";
-import { onUnmounted, ref, onBeforeMount, onMounted } from "vue";
-import "@/utils/cesiumCtrl/lineMaterial.js";
+import { useViewer } from "@/composables/useViewer.js";
+import { useTerrainSwap } from "@/composables/useTerrainSwap.js";
+import { setCameraView } from "@/composables/useCameraView.js";
+import { onUnmounted } from "vue";
 import LineFlickerMaterialProperty from "@/utils/cesiumCtrl/lineMaterial.js";
-import { getGeojson } from "@/common/api/api.js";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 const jsonUrl = "/json/qdRoad_less.geojson";
 
-onMounted(() => {
-  viewer.scene.terrainProvider = new Cesium.EllipsoidTerrainProvider({});
-});
-viewer.camera.setView({
-  // 从以度为单位的经度和纬度值返回笛卡尔3位置。
-  destination: Cesium.Cartesian3.fromDegrees(120.188, 36.67, 200000),
-});
+useTerrainSwap(viewer);
+setCameraView(viewer, { longitude: 120.188, latitude: 36.67, height: 200000 });
+
 let _dataSource = null;
 const onStart = () => {
   _dataSource = new Cesium.GeoJsonDataSource();
   _dataSource.load(jsonUrl).then(function (dataSource) {
     const entities = dataSource.entities.values;
-    // 聚焦
-    // viewer.zoomTo(entities);
     for (let i = 0; i < entities.length; i++) {
       let entity = entities[i];
       entity.polyline.width = 3.0;
-      // 设置材质
       entity.polyline.material = new LineFlickerMaterialProperty({
         color: Cesium.Color.YELLOW,
-        // 设置随机变化速度
         speed: 20 * Math.random(),
       });
     }
@@ -50,9 +41,6 @@ const onClear = () => {
 };
 onUnmounted(() => {
   onClear();
-  viewer.scene.terrainProvider = new Cesium.CesiumTerrainProvider({
-    url: "http://data.marsgis.cn/terrain",
-  });
 });
 </script>
 <template>

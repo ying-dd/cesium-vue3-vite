@@ -1,13 +1,13 @@
 <script setup>
 import * as Cesium from "cesium";
-import { useStore } from "vuex";
+import { useViewer } from "@/composables/useViewer.js";
+import { flyToPosition } from "@/composables/useCameraView.js";
 import { ref, watch } from "vue";
 import { getMarksJson } from "@/common/api/marks.js";
 import { ElMessage } from "element-plus";
 import { BASE_URL } from "@/common/constant";
 
-const store = useStore();
-const { viewer } = store.state;
+const { viewer } = useViewer();
 const dialogShow = ref(false);
 const fileList = ref([]);
 const photoList = ref([]);
@@ -33,21 +33,10 @@ const startMarks = async () => {
     formatData(data.features);
     dialogShow.value = false;
     clearData();
-    viewer.camera.flyTo({
-      // 从以度为单位的经度和纬度值返回笛卡尔3位置。
-      destination: Cesium.Cartesian3.fromDegrees(
-        ...data.features[0]["geometry"]["coordinates"],
-        40000
-      ),
-      orientation: {
-        // heading：默认方向为正北，正角度为向东旋转，即水平旋转，也叫偏航角。
-        // pitch：默认角度为-90，即朝向地面，正角度在平面之上，负角度为平面下，即上下旋转，也叫俯仰角。
-        // roll：默认旋转角度为0，左右旋转，正角度向右，负角度向左，也叫翻滚角
-        heading: Cesium.Math.toRadians(0.0), // 正东，默认北
-        pitch: Cesium.Math.toRadians(-90), // 向正下方看
-        roll: 0.0, // 左右
-      },
-      duration: 3, // 飞行时间（s）
+    flyToPosition(viewer, {
+      longitude: data.features[0]["geometry"]["coordinates"][0],
+      latitude: data.features[0]["geometry"]["coordinates"][1],
+      height: 40000,
     });
   }
 };
@@ -80,7 +69,6 @@ const formatData = (features) => {
       coordinates[1]
     );
     const name = feature.properties.name;
-    // 带图片的点
     billboardsCollection.add({
       image: photoName.value
         ? `../../../../upload/${photoName.value}`
