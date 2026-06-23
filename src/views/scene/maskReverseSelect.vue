@@ -10,13 +10,20 @@ import * as Cesium from "cesium";
 import { useStore } from "vuex";
 import { onUnmounted, ref } from "vue";
 import { getGeojson } from "@/common/api/api.js";
+import { ElMessage } from "element-plus";
 
 const store = useStore();
 const { viewer } = store.state;
 // viewer.scene.terrainProvider = Cesium.createWorldTerrain(); // 提供地形
 
 const onStart = async () => {
-  const { res } = await getGeojson("/json/laixi.geojson");
+  let res;
+  try {
+    ({ res } = await getGeojson("/json/laixi.geojson"));
+  } catch {
+    ElMessage.error("获取遮罩数据失败");
+    return;
+  }
   const { features } = res;
   const maskpointArray = [];
   const arr = features[0].geometry.coordinates[0][0];
@@ -25,7 +32,6 @@ const onStart = async () => {
     maskpointArray.push(arr[i][1]);
   }
   var maskspoint = Cesium.Cartesian3.fromDegreesArray(maskpointArray);
-  console.log("---maskspoint", maskspoint);
   const area = new Cesium.Entity({
     id: 1,
     polygon: {

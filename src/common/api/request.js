@@ -32,12 +32,7 @@ const axiosInstance = axios.create({
 });
 
 const handleNetworkError = (errStatus) => {
-  let errMes = "";
-  if (!ERR_TYPE.errStatus) {
-    errMes = `其他连接错误 --${errStatus}`;
-  } else {
-    errMes = ERR_TYPE.errStatus;
-  }
+  const errMes = ERR_TYPE[errStatus] || `其他连接错误 --${errStatus}`;
   ElMessage.error(errMes);
 };
 
@@ -49,8 +44,12 @@ axiosInstance.interceptors.response.use(
     return response;
   },
   (err) => {
-    handleNetworkError(err.response.status);
-    return Promise.reject(err.response);
+    if (err.response) {
+      handleNetworkError(err.response.status);
+    } else {
+      ElMessage.error(err.message || "网络连接异常，请检查网络");
+    }
+    return Promise.reject(err);
   }
 );
 /**
@@ -59,21 +58,14 @@ axiosInstance.interceptors.response.use(
  */
 const request = (url, method, query, config = {}) => {
   const isPost = METHOD_TYPE.indexOf(method) > -1;
-  return new Promise((resolve) => {
-    axiosInstance({
-      url,
-      method,
-      params: isPost ? config.params : query,
-      data: isPost ? query : undefined,
-      ...config,
-    })
-      .then((result) => {
-        const res = result.data;
-        resolve({ res });
-      })
-      .catch((err) => {
-        resolve({ err });
-      });
+  return axiosInstance({
+    url,
+    method,
+    params: isPost ? config.params : query,
+    data: isPost ? query : undefined,
+    ...config,
+  }).then((result) => {
+    return { res: result.data };
   });
 };
 

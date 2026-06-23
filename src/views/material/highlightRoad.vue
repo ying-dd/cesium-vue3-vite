@@ -12,6 +12,7 @@ import { onUnmounted, ref, onBeforeMount, onMounted } from "vue";
 import "@/utils/cesiumCtrl/lineMaterial.js";
 import LineFlickerMaterialProperty from "@/utils/cesiumCtrl/lineMaterial.js";
 import { getGeojson } from "@/common/api/api.js";
+import { ElMessage } from "element-plus";
 
 const store = useStore();
 const { viewer } = store.state;
@@ -41,6 +42,8 @@ const onStart = () => {
         speed: 20 * Math.random(),
       });
     }
+  }).catch(() => {
+    ElMessage.error("加载道路数据失败");
   });
   viewer.dataSources.add(_dataSource);
 };

@@ -12,6 +12,7 @@ import { onBeforeMount, onMounted, onUnmounted, ref } from "vue";
 import RoadThroughLine from "@/utils/cesiumCtrl/roadThrough.js";
 import { getGeojson } from "@/common/api/api.js";
 import modifyMap from "@/utils/cesiumCtrl/modifyMap.js";
+import { ElMessage } from "element-plus";
 
 const store = useStore();
 const { viewer } = store.state;
@@ -42,12 +43,20 @@ const onStartEntity = () => {
       entity.polyline.width = 1.7;
       entity.polyline.material = material;
     }
+  }).catch(() => {
+    ElMessage.error("加载道路数据失败");
   });
   viewer.dataSources.add(_dataSource);
 };
 let primitives = null;
 const onStartPimitive = async () => {
-  const { res } = await getGeojson(jsonUrl);
+  let res;
+  try {
+    ({ res } = await getGeojson(jsonUrl));
+  } catch {
+    ElMessage.error("加载道路数据失败");
+    return;
+  }
   const { features } = res;
   const instance = [];
   if (features?.length) {

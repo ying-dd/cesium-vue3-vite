@@ -22,9 +22,15 @@ const uploadSuccess = (res, uploadFile) => {
   fileName.value = uploadFile.name;
 };
 const startMarks = async () => {
-  const { res } = await getMarksJson({
-    fileName: fileName.value,
-  });
+  let res;
+  try {
+    ({ res } = await getMarksJson({
+      fileName: fileName.value,
+    }));
+  } catch {
+    ElMessage.error("获取打点数据失败");
+    return;
+  }
   const { code, data, msg } = res;
   if (code !== 1) {
     return ElMessage.error(msg);

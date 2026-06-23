@@ -114,6 +114,8 @@ export default class SkyBoxOnGround {
         loadCubeMap(context, this._sources).then(function (cubeMap) {
           that._cubeMap = that._cubeMap && that._cubeMap.destroy();
           that._cubeMap = cubeMap;
+        }).catch(function (e) {
+          console.error("Failed to load skybox cube map:", e);
         });
       } else {
         this._cubeMap = this._cubeMap && this._cubeMap.destroy();

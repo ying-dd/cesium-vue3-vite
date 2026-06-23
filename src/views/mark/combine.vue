@@ -11,6 +11,7 @@ import { useStore } from "vuex";
 import * as Cesium from "cesium";
 import Dialog from "@/utils/cesiumCtrl/dialog";
 import DialogContent from "./components/DialogContent.vue";
+import { ElMessage } from "element-plus";
 
 const store = useStore();
 const dialogs = ref();
@@ -82,6 +83,10 @@ const initCluster = () => {
         );
         return dataSource;
       })
+      .catch((e) => {
+        console.error("Failed to load GeoJSON data source:", e);
+        ElMessage.error("加载点位数据失败");
+      })
   );
 };
 /**
@@ -103,7 +108,8 @@ function combineIconAndLabel(url, label, size) {
     try {
       ctx.drawImage(image, 0, 0);
     } catch (e) {
-      console.log(e);
+      console.error("Failed to draw image on canvas:", e);
+      return canvas;
     }
 
     // 渲染字体
@@ -114,6 +120,9 @@ function combineIconAndLabel(url, label, size) {
     ctx.textBaseline = "middle";
     ctx.fillText(label, size / 2, size / 2);
 
+    return canvas;
+  }).catch((e) => {
+    console.error("Failed to fetch image for cluster icon:", e);
     return canvas;
   });
   return promise;

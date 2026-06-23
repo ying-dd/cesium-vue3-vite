@@ -13,6 +13,7 @@ import * as Cesium from "cesium";
 import { getGeojson } from "@/common/api/api.js";
 import PrimitiveCluster from "@/utils/cesiumCtrl/primitiveCluster";
 import Dialog from "@/utils/cesiumCtrl/dialog";
+import { ElMessage } from "element-plus";
 
 // 聚合实现：https://blog.csdn.net/qq_53979889/article/details/126173439#comments_24834053
 // 聚合实现：https://www.jianshu.com/p/80d40c447657
@@ -34,10 +35,11 @@ let pointFeatures = [];
 // 先获取点位的json信息
 const getJson = () => {
   getGeojson("/json/chuzhong.geojson").then(({ res }) => {
-    console.log(res);
     const { features } = res;
     pointFeatures = features;
     formatData(features);
+  }).catch(() => {
+    ElMessage.error("获取点位数据失败");
   });
 };
 
@@ -142,9 +144,10 @@ onUnmounted(() => {
 
 const onCluster = () => {
   getGeojson("/json/schools.geojson").then(({ res }) => {
-    console.log(res);
     const { features } = res;
     formatClusterPoint(features);
+  }).catch(() => {
+    ElMessage.error("获取聚合点位数据失败");
   });
 };
 const formatClusterPoint = (features) => {
@@ -230,7 +233,8 @@ function combineIconAndLabel(url, label, size) {
     try {
       ctx.drawImage(image, 0, 0);
     } catch (e) {
-      console.log(e);
+      console.error("Failed to draw image on canvas:", e);
+      return canvas;
     }
 
     // 渲染字体
@@ -241,6 +245,9 @@ function combineIconAndLabel(url, label, size) {
     ctx.textBaseline = "middle";
     ctx.fillText(label, size / 2, size / 2);
 
+    return canvas;
+  }).catch((e) => {
+    console.error("Failed to fetch image for cluster icon:", e);
     return canvas;
   });
   return promise;

@@ -10,6 +10,7 @@ import * as Cesium from "cesium";
 import { useStore } from "vuex";
 import { onMounted, onUnmounted, ref } from "vue";
 import { getGeojson } from "@/common/api/api.js";
+import { ElMessage } from "element-plus";
 
 const store = useStore();
 const { viewer } = store.state;
@@ -26,9 +27,13 @@ viewer.camera.setView({
   destination: Cesium.Cartesian3.fromDegrees(120.36, 36.09, 40000),
 });
 const getJson = async () => {
-  const { res } = await getGeojson("/json/qingdaoArea.geojson");
-  const { res: pointRes } = await getGeojson("/json/areaPoint.geojson");
-  addDataToGlobe(res.features, pointRes);
+  try {
+    const { res } = await getGeojson("/json/qingdaoArea.geojson");
+    const { res: pointRes } = await getGeojson("/json/areaPoint.geojson");
+    addDataToGlobe(res.features, pointRes);
+  } catch {
+    ElMessage.error("获取区域数据失败");
+  }
 };
 const labelCollection = viewer.scene.primitives.add(
   new Cesium.LabelCollection()
