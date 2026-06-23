@@ -10,6 +10,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import { useStore } from "vuex";
 import * as Cesium from "cesium";
 import MeasureTool from "@/utils/cesiumCtrl/measure.js";
+import { ElMessage } from "element-plus";
 
 const store = useStore();
 const { viewer } = store.state;
@@ -94,7 +95,8 @@ const set3Dtitle3 = () => {
       viewer.scene.primitives.add(tileset);
     })
     .catch(function (error) {
-      console.log(error);
+      console.error("Failed to load 3D tileset:", error);
+      ElMessage.error("3D模型加载失败");
     });
   tileset.allTilesLoaded.addEventListener(function () {
     console.log("模型已经全部加载完成");

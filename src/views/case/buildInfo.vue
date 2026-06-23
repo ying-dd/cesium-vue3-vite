@@ -10,6 +10,7 @@ import { ref } from "vue";
 import { useStore } from "vuex";
 import * as Cesium from "cesium";
 import Dialog from "@/utils/cesiumCtrl/dialog";
+import { ElMessage } from "element-plus";
 
 const store = useStore();
 const { viewer } = store.state;
@@ -90,7 +91,8 @@ const set3Dtitle3 = () => {
       viewer.scene.primitives.add(tileset);
     })
     .catch(function (error) {
-      console.log(error);
+      console.error("Failed to load 3D tileset:", error);
+      ElMessage.error("3D模型加载失败");
     });
   tileset.allTilesLoaded.addEventListener(function () {
     console.log("模型已经全部加载完成");
@@ -103,8 +105,6 @@ const onShowInfo = () => {
     new Cesium.GeoJsonDataSource()
       .load("/json/buildInfo.geojson")
       .then((dataSource) => {
-        // await viewer.dataSources.add(dataSource)
-
         dataSource.entities.values.forEach((entity) => {
           entity._id = `mark-${entity.id}`;
           entity.billboard = {
@@ -124,6 +124,10 @@ const onShowInfo = () => {
           };
         });
         return dataSource;
+      })
+      .catch((e) => {
+        console.error("Failed to load building info:", e);
+        ElMessage.error("加载楼层信息失败");
       })
   );
 };

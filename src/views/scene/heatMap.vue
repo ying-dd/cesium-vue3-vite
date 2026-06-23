@@ -11,15 +11,21 @@ import { useStore } from "vuex";
 import { onUnmounted, ref } from "vue";
 import { getGeojson } from "@/common/api/api.js";
 import { CesiumHeatmap } from "@/utils/cesiumCtrl/cesiumHeatMap.js";
+import { ElMessage } from "element-plus";
 // import { CesiumHeatmap } from "cesium-heatmap-es6";
 
 const store = useStore();
 const { viewer } = store.state;
 let cesiumHeatMap = null;
 const getData = async () => {
-  const { res } = await getGeojson("/json/heatMap.json");
+  let res;
+  try {
+    ({ res } = await getGeojson("/json/heatMap.json"));
+  } catch {
+    ElMessage.error("获取热力图数据失败");
+    return;
+  }
   const { features } = res;
-  console.log(res);
   let heatData = [];
   if (features?.length) {
     heatData = features.map((item) => {
